@@ -1,9 +1,9 @@
 {
   "name": "hospital-system",
   "version": "1.0.0",
-  "main": "api/index.js",
+  "main": "frontend/server.js",
   "scripts": {
-    "start": "node backend/server.js"
+    "start": "node frontend/server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
