@@ -1,11 +1,57 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sentinela | Admin demonstrativo</title><link rel="stylesheet" href="css/style.css"><style>
-.admin-shell{max-width:900px;margin:6vh auto}.admin-banner{padding:14px 18px;border:1px solid #d97706;background:#fff7ed;color:#92400e;border-radius:12px;margin:18px 0}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.admin-link{display:block;padding:22px;border:1px solid #d5e1e8;border-radius:14px;background:white;text-decoration:none;color:#16394b;font-weight:700}.admin-link span{display:block;color:#607787;font-weight:400;font-size:.9rem;margin-top:7px}
-</style></head><body><main class="container admin-shell"><h1>🛡️ Painel Admin — Demonstração</h1><div class="admin-banner"><strong>Acesso demonstrativo sem senha.</strong> Este atalho não oferece segurança nem deve ser usado com dados reais ou em produção.</div><section class="admin-grid">
-<a class="admin-link" href="atendimento.html">🧾 Atendimento<span>Cadastro e entrada de pacientes</span></a>
-<a class="admin-link" href="triagem.html">🩺 Triagem<span>Fila e classificação de risco</span></a>
-<a class="admin-link" href="medico.html">👨‍⚕️ Painel médico<span>Triagens e consultas</span></a>
-<a class="admin-link" href="medicacoes.html">💊 Medicações<span>Histórico de prescrições</span></a>
-<a class="admin-link" href="tv.html">📺 Painel TV<span>Chamadas de pacientes</span></a>
-<a class="admin-link" href="almoxarifado.html">📦 Almoxarifado<span>Estoque e movimentações</span></a>
-</section><p style="margin-top:22px"><a href="index.html">Voltar ao login</a></p></main></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b2535">
+  <title>Sentinela | Painel administrativo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body{background:radial-gradient(ellipse at 12% 0%,rgba(27,178,164,.22),transparent 38rem),linear-gradient(145deg,#071b2a,#12394a);padding:clamp(16px,4vw,42px)}
+    .admin-shell{width:min(1120px,100%);margin:0 auto;padding:0;background:transparent;border:0;box-shadow:none;overflow:visible}
+    .admin-top{display:flex;align-items:center;justify-content:space-between;gap:20px;color:#eaf7fb;margin-bottom:30px}
+    .admin-brand{display:flex;align-items:center;gap:15px}
+    .admin-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#1ab6a6,#167e99);box-shadow:0 12px 30px #06172280;font-size:27px}
+    .admin-top h1{margin:0;color:#fff;font-size:clamp(1.6rem,4vw,2.5rem);letter-spacing:-.04em}
+    .admin-top p{margin:5px 0 0;color:#b9d1dc}
+    .admin-exit{color:#eaf7fb;text-decoration:none;border:1px solid #ffffff40;border-radius:12px;padding:10px 15px;font-weight:700}
+    .admin-hero{padding:clamp(24px,5vw,44px);border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(120deg,#17475aeb,#102f43f2);box-shadow:0 24px 70px #03121f66;color:white;margin-bottom:22px}
+    .admin-kicker{color:#65dfce;text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:800}
+    .admin-hero h2{color:#fff;font-size:clamp(1.7rem,4vw,2.6rem);margin:10px 0}
+    .admin-hero p{color:#c4dce5;max-width:650px;margin:0}
+    .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:15px}
+    .admin-link{position:relative;display:flex;align-items:flex-start;gap:15px;min-height:132px;padding:22px;border:1px solid #d8e7ed;border-radius:19px;background:linear-gradient(150deg,#fff,#f5fafc);text-decoration:none;color:#15374a;box-shadow:0 12px 28px #06172222;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .admin-link:hover{transform:translateY(-4px);border-color:#55c7bb;box-shadow:0 18px 34px #06172238}
+    .admin-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:15px;background:#e2f5f2;font-size:23px}
+    .admin-link strong{display:block;font-size:1.02rem;margin:2px 0 5px}
+    .admin-link small{display:block;color:#607889;font-size:.88rem;line-height:1.45}
+    .admin-foot{margin:24px 0 0;color:#b9d1dc;font-size:.85rem;text-align:center}
+    @media(max-width:560px){.admin-top{align-items:flex-start}.admin-exit{padding:8px 10px}.admin-link{min-height:112px}}
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-top">
+      <div class="admin-brand">
+        <div class="admin-mark" aria-hidden="true">✦</div>
+        <div><h1>Sentinela</h1><p>Central de gestão hospitalar</p></div>
+      </div>
+      <a class="admin-exit" href="index.html">Sair</a>
+    </header>
+    <section class="admin-hero">
+      <div class="admin-kicker">Visão geral</div>
+      <h2>Painel administrativo</h2>
+      <p>Acesse os setores do hospital, acompanhe o fluxo de pacientes e gerencie as operações em um só lugar.</p>
+    </section>
+    <section class="admin-grid" aria-label="Setores do sistema">
+      <a class="admin-link" href="atendimento.html"><span class="admin-icon">🧾</span><span><strong>Atendimento</strong><small>Cadastro e entrada de pacientes</small></span></a>
+      <a class="admin-link" href="triagem.html"><span class="admin-icon">🩺</span><span><strong>Triagem</strong><small>Fila de espera e classificação de risco</small></span></a>
+      <a class="admin-link" href="medico.html"><span class="admin-icon">⚕️</span><span><strong>Painel médico</strong><small>Avaliação clínica e registro de consultas</small></span></a>
+      <a class="admin-link" href="medicacoes.html"><span class="admin-icon">💊</span><span><strong>Medicações</strong><small>Histórico de prescrições realizadas</small></span></a>
+      <a class="admin-link" href="tv.html"><span class="admin-icon">📺</span><span><strong>Painel de chamadas</strong><small>Exibição das chamadas em tempo real</small></span></a>
+      <a class="admin-link" href="almoxarifado.html"><span class="admin-icon">📦</span><span><strong>Almoxarifado</strong><small>Controle de estoque e movimentações</small></span></a>
+    </section>
+    <p class="admin-foot">Sentinela · Gestão integrada de atendimento</p>
+  </main>
+</body>
+</html>
