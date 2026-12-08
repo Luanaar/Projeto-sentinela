@@ -61,9 +61,9 @@ test("as telas não exibem avisos sobre modo demonstrativo", () => {
   for (const page of pages) {
     const html = fs.readFileSync(path.join(frontendDirectory, page), "utf8");
     const visibleMarkup = html
-      .replace(/<script(?:\\s[^>]*)?>[\\s\\S]*?<\\/script>/gi, "")
-      .replace(/<style(?:\\s[^>]*)?>[\\s\\S]*?<\\/style>/gi, "")
-      .replace(/<!--[\\s\\S]*?-->/g, "");
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<!--[\s\S]*?-->/g, "");
     assert.equal(/demonstração|demonstrativo|modo demo/i.test(visibleMarkup), false, page + " ainda exibe aviso de demonstração");
   }
 });
