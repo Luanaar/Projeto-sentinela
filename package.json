@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "frontend/server.js",
   "scripts": {
-    "start": "node frontend/server.js"
+    "start": "node frontend/server.js",
+    "test": "node --test frontend/server.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
