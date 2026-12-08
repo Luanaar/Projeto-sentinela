@@ -1,187 +1,112 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Midia-indoor - Tv</title>
-    <style>
-          * { box-sizing: border-box; margin: 0;padding: 0; font-family: Arial, Helvetica, sans-serif;}
-
-          body{
-background-color: #e5d6cf;
-display: flex;
-justify-content: center;
-align-items: center;
-height: 100vh;
-overflow: hidden;
-}
-.tv-container{
-display: flex;
-width: 95vw;
-height: 90vh;
-gap: 10px;
-}
-.left-panel{
-display: flex;
-flex-direction: column;
-width: 35%;
-gap: 18px;
-}
-.box{
-background-color: #c5d6db;
-border: 6px;
-border-radius: 15px;
-padding: 20px;
-display: flex;
-flex-direction: column;
-justify-content: center;
-align-items: center;
-text-align: center;
-box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-}
-
-.box-title {
-color: #ffff;
-font-size: 2.2vw;
-font-weight: bold;
-text-transform: uppercase;
-text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
-margin-bottom: 12px;
-}
-
-/*painel esquerdo - local (guiche ou consultorio)*/
-.local-box {flex: 1; }
-.loxal-number {
-color: #d12c2c;
-font-size: 9vw;
-font-weight: bold;
-line-height: 1;
-}
-
-.local-type{
-color: #555;
-font-size: 1.8vw;
-font-weight: bold;
-margin-top: 6px;
-}
-
-/*historico*/
-.history-box {
-flex: 1;
-justify-content: flex-start;
-align-items: flex-start;
-}
-
-.history-box .history-title { 
-    font-size: 1.8vw; align-self: center;}
-    .history-list{
-list-style: none;
-width: 100%;
-color: #d12c2c;
-font-size: 1.5vw;
-font-weight: bold;
-text-align: left;
-    }
-
-    #history-list li {
-margin-bottom: 8px;
-border-bottom: 1px solid rgba(0,0,0,0.1);
-padding-bottom: 5px;
-    }
-     /* Painel direito - nome do paciente */
-    .patient-box { flex: 3; }
-    .patient-name {
-        color: #5c4033;
-font-size: 6.5vw;
-font-weight: bold;
-line-height: 1.2;
-word-break: break-word;
-    }
-    /* Logo */
-    .logo-box { flex: 1; }
-    .logo-text {
-color: #63d4f2;
-font-size: 3,5vw;
-font-weight: bold;
-text-transform: uppercase;
-    }
-
-/* Animação de flash quando chama */
-@keyframes flash {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-}
-.flash { animation: flash 0.5s ease 3; }
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c3b">
+  <title>Sentinela | Painel de chamadas</title>
+  <style>
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:3vh 3vw;display:grid;place-items:center;background:radial-gradient(circle at 15% 10%,#1d5663,transparent 35%),linear-gradient(135deg,#102c3b,#172a40);color:#f7fbff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .tv-container{display:grid;grid-template-columns:minmax(230px, .85fr) minmax(0,2fr);gap:18px;width:min(1500px,100%);min-height:86vh}
+    .left-panel,.right-panel{display:grid;gap:18px;min-width:0}
+    .left-panel{grid-template-rows:1fr 1fr}
+    .right-panel{grid-template-rows:minmax(0,3fr) minmax(100px,.7fr)}
+    .box{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:clamp(18px,3vw,38px);text-align:center;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(229,241,246,.96));border:1px solid rgba(255,255,255,.35);border-radius:24px;box-shadow:0 18px 48px rgba(0,0,0,.2);color:#183246}
+    .box-title{margin:0 0 16px;color:#426176;font-size:clamp(15px,1.6vw,23px);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .local-number{color:#c33f4b;font-size:clamp(64px,10vw,150px);font-weight:900;line-height:1}
+    .patient-name{max-width:100%;overflow-wrap:anywhere;color:#123b50;font-size:clamp(38px,7vw,100px);font-weight:850;line-height:1.08}
+    .history-box{justify-content:flex-start;align-items:stretch}
+    .history-list{display:grid;gap:10px;width:100%;margin:0;padding:0;list-style:none;text-align:left}
+    .history-list li{padding:11px 13px;color:#24465a;background:#edf4f7;border:1px solid #d8e5eb;border-radius:10px;font-size:clamp(13px,1.15vw,17px);font-weight:700;overflow-wrap:anywhere}
+    .logo-text{color:#176b87;font-size:clamp(18px,2.2vw,30px);font-weight:850;letter-spacing:.02em}
+    .connection{margin-top:12px;color:#627b8c;font-size:13px}
+    .flash{animation:flash .5s ease 3}
+    @keyframes flash{0%,100%{filter:none}50%{filter:brightness(1.12);box-shadow:0 0 0 8px rgba(25,167,161,.2),0 18px 48px rgba(0,0,0,.2)}}
+    @media(max-width:720px){body{padding:14px}.tv-container{grid-template-columns:1fr;min-height:0}.left-panel{grid-template-columns:1fr 1fr;grid-template-rows:minmax(150px,auto)}.right-panel{grid-template-rows:minmax(260px,1fr) auto}.box{border-radius:17px}.history-box{padding:15px}.history-list li{padding:8px}.patient-name{font-size:clamp(34px,9vw,66px)}}
+    @media(prefers-reduced-motion:reduce){.flash{animation:none}}
+  </style>
 </head>
 <body>
-<!-- Estrutura da tela da TV criada para exibir o local e o nome do paciente chamado-->
-            <div class="tv-container">
-            <div class="left-panel">
-            <div class="box local-box">
-            <div class="box-title" id="local-tipo">GUICHÊ</div>
-            <div class="local-number" id="local-numero">--</div>
- </div>
-        
-       <div class="box history-box">
-            div class="box-title">ÚLTIMAS CHAMADAS</div>
-            <ul id="history-list"></ul>
-        </div>
+  <main class="tv-container">
+    <section class="left-panel">
+      <div class="box local-box">
+        <p class="box-title" id="local-tipo">GUICHÊ</p>
+        <div class="local-number" id="local-numero">--</div>
+      </div>
+      <div class="box history-box">
+        <p class="box-title">Últimas chamadas</p>
+        <ul class="history-list" id="history-list">
+          <li>Aguardando chamadas...</li>
+        </ul>
+      </div>
+    </section>
 
-            <div class="right-panel">
-                <div class="box patient-box">
-                <div class="box-title">PACIENTE</div>
-                <div class="patient-name" id="patient-name">AGUARDANDO...</div>
-            </div>
-            <div class="box logo-box">
-                <div class="logo-text">🏥Sistema Hospitalar</div>
-            </div>
-            </div>
-            </div>>
+    <section class="right-panel">
+      <div class="box patient-box" id="patient-box">
+        <p class="box-title">Paciente</p>
+        <div class="patient-name" id="patient-name">AGUARDANDO...</div>
+        <p class="connection" id="connection-status" role="status" aria-live="polite">Conectando ao sistema...</p>
+      </div>
+      <div class="box logo-box">
+        <div class="logo-text">🏥 Sistema Hospitalar Sentinela</div>
+      </div>
+    </section>
+  </main>
 
-            <script>
-                let ultimoId = null;
-                // Função criada para buscar a chamada atual e o histórico da TV em tempo real.
-                function atualizar() {
-                    fetch("/tv/chamada")
-                    .then(r => r.json())
-                    .then(data => {
-                        const chamada = data.chamada;
-                        const historico = data.historico  || [];
-            if (chamada) {
-                document.getElementById("local-tipo").innerText = chamada.localTipo || "GUICHE";
-                document.getElementById("local-numero").innerText = chamada.localNumero || "--";
-                document.getElementById("patient-name").innerText = chamada.paciente || "AGUARDANDO...";
-            
-                // Flash visual quando há chamada nova
-                if (chamada.id !== ultimoId) {
-                    ultimoId = chamada.id;
-                    const patientBox = document.querySelector(".patient-box");
-                    patientBox.classList.remove("flash");
-                    void patientBox.offsetWidth; //reflow
-                    patientBox.classList.add("flash");
-                }
-            }
-            // Histórico 
-            const list = document.getElementById("history-list");
-            list.innerHTML ="";
-            historico.slice(0, 4).forEach(element => {
-                
-            }); (h => {
-                const li = document.createElement("li");
-                const tipo = h.localTipo ? h.localTipo.substring(0,4) : "GUIC";
-                li.innerText = `${tipo}. ${h.localNumero} - ${h.paciente}`;
-                list.appendChild(li);
-            });
-        })
-        .catch(err => console.log("erro ao buscar chamada:", err));
+  <script>
+    let ultimoId = null;
+    const statusElement = document.getElementById("connection-status");
+
+    function renderHistory(historico) {
+      const list = document.getElementById("history-list");
+      list.replaceChildren();
+
+      if (!historico.length) {
+        const item = document.createElement("li");
+        item.textContent = "Nenhuma chamada registrada.";
+        list.appendChild(item);
+        return;
+      }
+
+      historico.slice(0, 4).forEach((chamada) => {
+        const item = document.createElement("li");
+        const tipo = chamada.localTipo ? chamada.localTipo.substring(0, 5) : "GUICHÊ";
+        item.textContent = tipo + " " + (chamada.localNumero || "--") + " · " + (chamada.paciente || "Paciente");
+        list.appendChild(item);
+      });
     }
-    
-    // Polling a cada 2 segundos
+
+    async function atualizar() {
+      try {
+        const response = await fetch("/tv/chamada", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.erro || "API indisponível.");
+
+        const chamada = data.chamada;
+        if (chamada) {
+          document.getElementById("local-tipo").textContent = chamada.localTipo || "GUICHÊ";
+          document.getElementById("local-numero").textContent = chamada.localNumero || "--";
+          document.getElementById("patient-name").textContent = chamada.paciente || "AGUARDANDO...";
+
+          if (chamada.id !== ultimoId) {
+            ultimoId = chamada.id;
+            const box = document.getElementById("patient-box");
+            box.classList.remove("flash");
+            void box.offsetWidth;
+            box.classList.add("flash");
+          }
+        }
+
+        renderHistory(Array.isArray(data.historico) ? data.historico : []);
+        statusElement.textContent = "Conectado · atualização automática";
+      } catch (error) {
+        statusElement.textContent = "Sem conexão com o servidor. Tentando novamente...";
+      }
+    }
+
     atualizar();
     setInterval(atualizar, 2000);
-    </script>
-    
+  </script>
 </body>
 </html>

@@ -1,60 +1,78 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="pt-BR">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentinela | Medicações prescritas</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+    .page-heading h2{margin:0}
+    .toolbar a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border-radius:9px;color:#11546b;background:#e8f3f6;text-decoration:none;font-weight:700;font-size:.88rem}
+    .empty-state{padding:18px;text-align:center;color:#64748b;background:#fff;border:1px dashed #cbd9e2;border-radius:12px}
+  </style>
 </head>
 <body>
-<div class="container">
+  <main class="container">
+    <header class="page-heading">
+      <h2>💊 Medicações prescritas</h2>
+      <nav class="toolbar"><a href="medico.html">Voltar ao painel médico</a></nav>
+    </header>
+    <section id="listaMedicacoes" aria-live="polite"><p class="empty-state">Carregando histórico...</p></section>
+  </main>
 
-  <h2>💊 Medicações Prescritas</h2>
+  <script>
+    const list = document.getElementById("listaMedicacoes");
 
-  <!-- IMPLEMENTADO: local onde a lista de medicações será exibida -->
-  <div id="listaMedicacoes"></div>
-</div>
-<script>
+    async function carregarMedicacoesPrescritas() {
+      try {
+        const response = await fetch("/medicacoes");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.erro || "Não foi possível carregar o histórico.");
 
-// IMPLEMENTADO: busca as consultas salvas e mostra as medicações
-function carregarMedicacoesPrescritas() {
-  fetch("/medicacoes")
-    .then(r => r.json())
-    .then(data => {
-      const div = document.getElementById("listaMedicacoes");
+        list.replaceChildren();
+        if (!Array.isArray(data) || data.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "Nenhuma medicação prescrita.";
+          list.appendChild(empty);
+          return;
+        }
 
-      div.innerHTML = "";
+        data.slice().reverse().forEach((consulta) => {
+          const card = document.createElement("article");
+          card.className = "card";
 
-      if (data.length === 0) {
-        div.innerHTML = "<p>Nenhuma medicação prescrita.</p>";
-        return;
+          const title = document.createElement("h3");
+          title.textContent = consulta.paciente || "Paciente não informado";
+          card.appendChild(title);
+
+          const details = [
+            ["Medicação", consulta.medicacao || consulta.medicaçao || "Não informada"],
+            ["Diagnóstico", consulta.diagnostico || "Não informado"],
+            ["Observações", consulta.obs || "Nenhuma"]
+          ];
+
+          details.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            const strong = document.createElement("strong");
+            strong.textContent = label + ": ";
+            paragraph.append(strong, document.createTextNode(value));
+            card.appendChild(paragraph);
+          });
+
+          list.appendChild(card);
+        });
+      } catch (error) {
+        list.replaceChildren();
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = error.message || "Erro ao carregar o histórico.";
+        list.appendChild(empty);
       }
+    }
 
-      data.forEach(c => {
-        div.innerHTML += `
-          <div class="card">
-            <h3>${c.paciente}</h3>
-
-            <p>
-              <b>Medicação:</b>
-              ${c.medicaçao}
-            </p>
-
-            <p>
-              <b>Diagnóstico:</b>
-              ${c.diagnostico}
-            </p>
-
-            <p>
-              <b>Observações:</b>
-              ${c.obs || "Nenhuma"}
-            </p>
-          </div>
-        `;
-      });
-    });
-}
-
-carregarMedicacoesPrescritas();
-
-</script>
-
+    carregarMedicacoesPrescritas();
+  </script>
 </body>
 </html>
