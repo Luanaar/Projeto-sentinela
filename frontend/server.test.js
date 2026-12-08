@@ -1,0 +1,124 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const testDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "sentinela-test-"));
+const databaseFile = path.join(testDirectory, "db.json");
+process.env.SENTINELA_DB_FILE = databaseFile;
+
+fs.writeFileSync(databaseFile, JSON.stringify({
+  usuarios: [{ usuario: "demo", senha: "demo-pass", tipo: "atendimento" }],
+  pacientes: [{ id: 1, nome: "Paciente de teste", cpf: "000", tipo: "Particular", status: "triagem" }],
+  triagens: [{ id: 2, nome: "Paciente legado", sintomas: "tosse", temp: 36.5, risco: "verde", alergia: "Nenhuma" }],
+  consultas: [],
+  chamadas: []
+}, null, 2));
+
+const app = require("./server");
+let server;
+let baseUrl;
+
+test.before(async () => {
+  server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  baseUrl = "http://127.0.0.1:" + server.address().port;
+});
+
+test.after(async () => {
+  if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  fs.rmSync(testDirectory, { recursive: true, force: true });
+});
+
+async function request(route, options) {
+  const response = await fetch(baseUrl + route, options);
+  const data = await response.json();
+  return { response, data };
+}
+
+test("health informa que a API está online", async () => {
+  const { response, data } = await request("/health");
+  assert.equal(response.status, 200);
+  assert.equal(data.status, "ok");
+});
+
+test("login retorna apenas o perfil, sem devolver a senha", async () => {
+  const { response, data } = await request("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ usuario: "demo", senha: "demo-pass" })
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.tipo, "atendimento");
+  assert.equal(Object.hasOwn(data, "senha"), false);
+});
+
+test("a listagem mantém os pacientes existentes", async () => {
+  const { response, data } = await request("/pacientes");
+  assert.equal(response.status, 200);
+  assert.equal(data.length, 1);
+  assert.equal(data[0].nome, "Paciente de teste");
+});
+
+test("cadastro cria paciente na fila de triagem", async () => {
+  const { response, data } = await request("/atendimento", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Novo paciente", cpf: "111", tipo: "Convenio" })
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.status, "triagem");
+
+  const list = await request("/pacientes");
+  assert.equal(list.data.length, 2);
+});
+
+test("triagem aceita campos atuais e mantém a classificação de risco", async () => {
+  const { response, data } = await request("/triagem", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Paciente urgente", sintoma: "falta_ar_grave", temperatura: 36.8 })
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.risco, "vermelho");
+});
+
+test("triagens antigas são normalizadas sem perder os registros", async () => {
+  const { response, data } = await request("/triagens");
+  assert.equal(response.status, 200);
+  assert.equal(data.length, 2);
+  assert.equal(data[0].sintoma, "tosse");
+  assert.equal(data[0].temperatura, 36.5);
+});
+
+test("consulta é salva e aparece no histórico de medicações", async () => {
+  const { response, data } = await request("/consulta", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paciente: "Paciente de teste", diagnostico: "Avaliação", medicacao: "Dipirona", obs: "" })
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.medicacao, "Dipirona");
+
+  const history = await request("/medicacoes");
+  assert.equal(history.response.status, 200);
+  assert.equal(history.data.length, 1);
+});
+
+test("chamada da TV é registrada e exibida no histórico", async () => {
+  const { response, data } = await request("/tv/chamar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paciente: "Paciente de teste", localTipo: "GUICHÊ", localNumero: "01" })
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.chamada.paciente, "Paciente de teste");
+
+  const current = await request("/tv/chamada");
+  assert.equal(current.response.status, 200);
+  assert.equal(current.data.chamada.paciente, "Paciente de teste");
+  assert.equal(current.data.historico.length, 1);
+});
