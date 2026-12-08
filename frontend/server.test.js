@@ -122,3 +122,10 @@ test("chamada da TV é registrada e exibida no histórico", async () => {
   assert.equal(current.data.chamada.paciente, "Paciente de teste");
   assert.equal(current.data.historico.length, 1);
 });
+
+test("arquivos internos e banco de dados não são servidos publicamente", async () => {
+  for (const route of ["/db.json", "/server.js", "/server.test.js", "/package.json"]) {
+    const response = await fetch(baseUrl + route);
+    assert.equal(response.status, 404, route + " não deveria ser público");
+  }
+});
