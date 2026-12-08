@@ -55,3 +55,24 @@ test("as telas não dependem de localhost para acessar a API", () => {
     assert.equal(/https?:\/\/localhost(?::\d+)?/i.test(html), false, page + " contém endereço local fixo");
   }
 });
+
+
+test("as telas não exibem avisos sobre modo demonstrativo", () => {
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(frontendDirectory, page), "utf8");
+    const visibleMarkup = html
+      .replace(/<script(?:\\s[^>]*)?>[\\s\\S]*?<\\/script>/gi, "")
+      .replace(/<style(?:\\s[^>]*)?>[\\s\\S]*?<\\/style>/gi, "")
+      .replace(/<!--[\\s\\S]*?-->/g, "");
+    assert.equal(/demonstração|demonstrativo|modo demo/i.test(visibleMarkup), false, page + " ainda exibe aviso de demonstração");
+  }
+});
+
+test("as ações principais de chamada e atendimento estão conectadas", () => {
+  const triage = fs.readFileSync(path.join(frontendDirectory, "triagem.html"), "utf8");
+  const doctor = fs.readFileSync(path.join(frontendDirectory, "medico.html"), "utf8");
+  assert.match(triage, /addEventListener\("click",\s*\(\)\s*=>\s*chamarNaTV/);
+  assert.match(triage, /apiRequest\("\/tv\/chamar"/);
+  assert.match(doctor, /triagemId:\s*triagemSelecionadaId/);
+  assert.match(doctor, /addEventListener\("click",\s*\(\)\s*=>\s*selecionar/);
+});
