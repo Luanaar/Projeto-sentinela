@@ -1125,3 +1125,12 @@ textarea:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* Acabamento visual integrado à identidade Sentinela */
+body { background: radial-gradient(ellipse at 12% 0%,#e4f5f3,transparent 34rem),linear-gradient(145deg,#f5f8fb,#eaf1f5); }
+.navbar { box-shadow: 0 10px 34px rgba(18,48,67,.14); }
+.nav-brand h1 { letter-spacing: -.035em; }
+.card,.stat-card { border-radius: 18px; box-shadow: 0 12px 32px rgba(18,48,67,.08); }
+.btn,.btn-full,.btn-sm,.tab-btn { transition: transform .18s ease,filter .18s ease,box-shadow .18s ease; }
+.btn:hover,.btn-full:hover,.btn-sm:hover,.tab-btn:hover { transform: translateY(-2px); }
