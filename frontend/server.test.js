@@ -161,3 +161,55 @@ test("almoxarifado permite cadastrar, repor, ajustar e remover itens", async () 
   const after = await request("/estoque");
   assert.equal(after.data.some(item => item.id === id), false);
 });
+
+
+test("o fluxo completo vincula atendimento, triagem e consulta até concluir o paciente", async () => {
+  const attendance = await request("/atendimento", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Paciente fluxo completo", cpf: "", tipo: "Particular" })
+  });
+  assert.equal(attendance.response.status, 201);
+  const triage = await request("/triagem", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Paciente fluxo completo", sintoma: "tosse", temperatura: 36.5 })
+  });
+  assert.equal(triage.response.status, 201);
+  assert.equal(triage.data.pacienteId, attendance.data.id);
+
+  const consultation = await request("/consulta", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ paciente: "Paciente fluxo completo", triagemId: triage.data.id, medicacao: "Dipirona" })
+  });
+  assert.equal(consultation.response.status, 201);
+
+  const patients = await request("/pacientes");
+  const updatedPatient = patients.data.find(item => item.id === attendance.data.id);
+  assert.equal(updatedPatient.status, "atendido");
+
+  const triages = await request("/triagens");
+  const updatedTriage = triages.data.find(item => item.id === triage.data.id);
+  assert.equal(updatedTriage.status, "atendido");
+});
+
+test("o almoxarifado rejeita retirada acima do saldo e registra remoções no histórico", async () => {
+  const created = await request("/estoque", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Material auditado", quantidade: 3, unidade: "unidades" })
+  });
+  const id = created.data.medicamento.id;
+  const invalid = await request("/estoque/" + id, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantidade: -5 })
+  });
+  assert.equal(invalid.response.status, 400);
+
+  const removed = await fetch(baseUrl + "/estoque/" + id, { method: "DELETE" });
+  assert.equal(removed.status, 200);
+  const history = await request("/estoque/historico");
+  assert.equal(history.data.some(item => item.itemId === id && item.tipo === "remocao"), true);
+});
