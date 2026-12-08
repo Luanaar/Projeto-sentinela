@@ -11,6 +11,28 @@ const DB_FILE = process.env.SENTINELA_DB_FILE || path.join(__dirname, "db.json")
 
 app.use(express.json({ limit: "1mb" }));
 app.use(cors());
+const PRIVATE_FILES = new Set([
+  "/db.json",
+  "/db.json.tmp",
+  "/server.js",
+  "/server.test.js",
+  "/package.json",
+  "/package-lock.json"
+]);
+
+// Arquivos internos nunca devem ser publicados pelo servidor estático.
+app.use((req, res, next) => {
+  const requestedPath = decodeURIComponent(req.path).toLowerCase();
+  if (
+    PRIVATE_FILES.has(requestedPath) ||
+    requestedPath.endsWith(".sql") ||
+    requestedPath.endsWith(".code-workspace")
+  ) {
+    return res.status(404).end();
+  }
+  return next();
+});
+
 app.use(express.static(FRONTEND_DIR));
 
 function emptyDatabase() {
