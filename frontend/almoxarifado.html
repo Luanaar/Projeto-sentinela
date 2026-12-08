@@ -488,6 +488,7 @@
                 if (!resposta.ok || data.erro) return showToast(data.erro || "Não foi possível remover.", "error");
                 showToast(`"${nome}" removido do estoque.`, "success");
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
             } catch (erro) {
                 console.error(erro); showToast("Erro ao remover medicamento.", "error");
             }
