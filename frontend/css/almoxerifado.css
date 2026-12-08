@@ -1,7 +1,7 @@
 
 /* ==========================================
    HOSPITAL SENTINELA - ALMOXARIFADO
-   Identidade visual: Roxo e Preto
+   Identidade visual: Azul petróleo e turquesa
 ========================================== */
 
 :root {
@@ -38,7 +38,7 @@ body {
 .navbar {
     width: 100%;
     min-height: 85px;
-    background: #10101a;
+    background: linear-gradient(115deg, #103447, #0d5260);
     border-bottom: 1px solid var(--border);
     padding: 18px 4%;
     display: flex;
