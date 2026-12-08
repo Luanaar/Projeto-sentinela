@@ -1,23 +1,23 @@
 
 /* ==========================================
    HOSPITAL SENTINELA - ALMOXARIFADO
-   Identidade visual: Roxo e Preto
+   Identidade visual: Azul petróleo e turquesa
 ========================================== */
 
 :root {
-    --primary: #9333ea;
-    --primary-dark: #7e22ce;
-    --primary-light: #a855f7;
-    --background: #09090f;
-    --surface: #12121c;
-    --surface-light: #191925;
-    --border: #292938;
+    --primary: #147d8d;
+    --primary-dark: #0d5969;
+    --primary-light: #20aa9e;
+    --background: #f1f6f8;
+    --surface: #ffffff;
+    --surface-light: #f6fafb;
+    --border: #dce7ec;
     --white: #ffffff;
-    --text: #e5e5ed;
-    --muted: #9292a5;
-    --green: #22c55e;
-    --orange: #f59e0b;
-    --red: #ef4444;
+    --text: #18394a;
+    --muted: #687f8c;
+    --green: #16966b;
+    --orange: #d68a19;
+    --red: #c94450;
 }
 
 * {
@@ -38,7 +38,7 @@ body {
 .navbar {
     width: 100%;
     min-height: 85px;
-    background: #10101a;
+    background: linear-gradient(115deg, #103447, #0d5260);
     border-bottom: 1px solid var(--border);
     padding: 18px 4%;
     display: flex;
@@ -1125,3 +1125,12 @@ textarea:focus-visible {
         transition-duration: 0.01ms !important;
     }
 }
+
+
+/* Acabamento visual integrado à identidade Sentinela */
+body { background: radial-gradient(ellipse at 12% 0%,#e4f5f3,transparent 34rem),linear-gradient(145deg,#f5f8fb,#eaf1f5); }
+.navbar { box-shadow: 0 10px 34px rgba(18,48,67,.14); }
+.nav-brand h1 { letter-spacing: -.035em; }
+.card,.stat-card { border-radius: 18px; box-shadow: 0 12px 32px rgba(18,48,67,.08); }
+.btn,.btn-full,.btn-sm,.tab-btn { transition: transform .18s ease,filter .18s ease,box-shadow .18s ease; }
+.btn:hover,.btn-full:hover,.btn-sm:hover,.tab-btn:hover { transform: translateY(-2px); }

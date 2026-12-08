@@ -66,6 +66,7 @@
     const form = document.getElementById("consultation-form");
     const saveButton = document.getElementById("save-consultation");
     let triagensCarregadas = [];
+    let triagemSelecionadaId = null;
 
     async function apiRequest(url, options) {
       const response = await fetch(url, options);
@@ -84,7 +85,8 @@
 
     function renderTriagens(data) {
       triageContainer.replaceChildren();
-      if (!data.length) {
+      const pendentes = data.filter((triagem) => triagem.status !== "atendido");
+      if (!pendentes.length) {
         const empty = document.createElement("p");
         empty.className = "empty-state";
         empty.textContent = "Nenhuma triagem registrada.";
@@ -92,7 +94,7 @@
         return;
       }
 
-      data.forEach((triagem, index) => {
+      pendentes.forEach((triagem, index) => {
         const card = document.createElement("article");
         card.className = "card triage-card";
 
@@ -116,6 +118,13 @@
         selectButton.type = "button";
         selectButton.textContent = "Atender este paciente";
         selectButton.addEventListener("click", () => selecionar(index));
+        if (triagem.id === triagemSelecionadaId) {
+          card.classList.add("triage-card-selected");
+          selectButton.textContent = "✓ Paciente selecionado";
+          selectButton.setAttribute("aria-pressed", "true");
+        } else {
+          selectButton.setAttribute("aria-pressed", "false");
+        }
         card.appendChild(selectButton);
         triageContainer.appendChild(card);
       });
@@ -136,13 +145,18 @@
     }
 
     function selecionar(index) {
-      const triagem = triagensCarregadas[index];
+      const pendentes = triagensCarregadas.filter((item) => item.status !== "atendido");
+      const triagem = pendentes[index];
       if (!triagem) return;
+      triagemSelecionadaId = triagem.id;
       patientInput.value = triagem.nome || "";
       document.getElementById("obs").value = triagem.observacao || "";
       message.textContent = triagem.alergia && triagem.alergia.toLowerCase() !== "nenhuma"
         ? "Atenção: alergia informada — " + triagem.alergia
-        : "Paciente selecionado.";
+        : "Paciente selecionado. Preencha os dados da consulta.";
+      renderTriagens(triagensCarregadas);
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("diagnostico").focus({ preventScroll: true });
     }
 
     async function carregarMedicacoes() {
@@ -177,14 +191,18 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             paciente: patientInput.value.trim(),
+            triagemId: triagemSelecionadaId,
             diagnostico: document.getElementById("diagnostico").value.trim(),
             medicacao: medicationSelect.value,
             obs: document.getElementById("obs").value.trim()
           })
         });
 
-        message.textContent = "Consulta salva com sucesso.";
+        message.textContent = "Consulta salva com sucesso. Paciente encaminhado como atendido.";
+        triagemSelecionadaId = null;
+        patientInput.value = "";
         document.getElementById("diagnostico").value = "";
+        await carregarTriagens();
         medicationSelect.value = "";
         document.getElementById("obs").value = "";
       } catch (error) {

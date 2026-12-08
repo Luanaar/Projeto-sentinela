@@ -127,7 +127,7 @@
         callButton.type = "button";
         callButton.className = "btn-tv";
         callButton.textContent = "📺 Chamar na TV";
-        callButton.addEventListener("click", () => chamarNaTV(paciente.nome));
+        callButton.addEventListener("click", () => chamarNaTV(paciente.nome, callButton));
 
         item.append(details, callButton);
         queue.appendChild(item);
@@ -148,7 +148,13 @@
       }
     }
 
-    async function chamarNaTV(nome) {
+    async function chamarNaTV(nome, button) {
+      if (button?.disabled) return;
+      const textoOriginal = button?.textContent || "📺 Chamar na TV";
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Enviando chamada...";
+      }
       try {
         await apiRequest("/tv/chamar", {
           method: "POST",
@@ -156,8 +162,17 @@
           body: JSON.stringify({ localTipo: "GUICHÊ", localNumero: "01", paciente: nome })
         });
         message.textContent = nome + " foi chamado na TV para o Guichê 01.";
+        if (button) button.textContent = "✓ Chamada enviada";
       } catch (error) {
         message.textContent = error.message || "Não foi possível chamar o paciente.";
+        if (button) button.textContent = "Tentar novamente";
+      } finally {
+        window.setTimeout(() => {
+          if (button) {
+            button.disabled = false;
+            button.textContent = textoOriginal;
+          }
+        }, 1800);
       }
     }
 

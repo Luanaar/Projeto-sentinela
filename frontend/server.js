@@ -167,8 +167,14 @@ app.post("/triagem", (req, res) => {
       return res.status(400).json({ erro: "Informe uma temperatura válida." });
     }
 
+    // Vincula a triagem ao paciente da fila (FIFO para nomes repetidos).
+    const pacienteRelacionado = db.pacientes.find((item) =>
+      String(item.nome || "").toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR") &&
+      item.status === "triagem"
+    );
     const triagem = {
       id: Date.now(),
+      pacienteId: pacienteRelacionado?.id ?? null,
       nome,
       sintoma,
       temperatura,
@@ -179,6 +185,7 @@ app.post("/triagem", (req, res) => {
       createdAt: new Date().toISOString()
     };
 
+    if (pacienteRelacionado) pacienteRelacionado.status = "aguardando_medico";
     db.triagens.push(triagem);
     writeDB(db);
     return res.status(201).json(triagem);
@@ -230,8 +237,20 @@ app.post("/consulta", (req, res) => {
     if (!paciente) return res.status(400).json({ erro: "Selecione um paciente." });
     if (!medicacao) return res.status(400).json({ erro: "Selecione uma medicação." });
 
+    const triagemId = req.body?.triagemId;
+    const triagemSelecionada = triagemId
+      ? db.triagens.find((item) => String(item.id) === String(triagemId))
+      : null;
+    if (triagemId && !triagemSelecionada) {
+      return res.status(404).json({ erro: "A triagem selecionada não foi encontrada." });
+    }
+    if (triagemSelecionada && triagemSelecionada.status === "atendido") {
+      return res.status(409).json({ erro: "Este paciente já foi atendido." });
+    }
+
     const consulta = {
       id: Date.now(),
+      triagemId: triagemSelecionada?.id ?? null,
       paciente,
       diagnostico: String(req.body?.diagnostico || ""),
       medicacao,
@@ -239,6 +258,13 @@ app.post("/consulta", (req, res) => {
       createdAt: new Date().toISOString()
     };
 
+    if (triagemSelecionada) {
+      triagemSelecionada.status = "atendido";
+      const pacienteRelacionado = db.pacientes.find((item) =>
+        String(item.id) === String(triagemSelecionada.pacienteId)
+      );
+      if (pacienteRelacionado) pacienteRelacionado.status = "atendido";
+    }
     db.consultas.push(consulta);
     writeDB(db);
     return res.status(201).json(consulta);
@@ -296,7 +322,7 @@ app.get("/tv/chamada", (req, res) => {
   }
 });
 
-// ALMOXARIFADO — demonstração com persistência no banco do projeto
+// ALMOXARIFADO — gestão de estoque com persistência no banco do projeto
 app.get("/estoque", (req, res) => {
   try { return res.set("Cache-Control", "no-store").json(readDB().estoque); }
   catch (error) { return handleDatabaseError(res, error); }
@@ -332,8 +358,11 @@ app.patch("/estoque/:id", (req, res) => {
     const quantidade = Number(req.body?.quantidade);
     if (!Number.isInteger(quantidade) || quantidade === 0) return res.status(400).json({ erro: "Informe uma quantidade inteira diferente de zero." });
     const antes = item.quantidade;
-    item.quantidade = Math.max(0, antes + quantidade);
-    db.historicoEstoque.unshift({ id: Date.now(), tipo: quantidade > 0 ? "reposicao" : "ajuste", itemId: item.id, nome: item.nome, quantidade: item.quantidade - antes, unidade: item.unidade, createdAt: new Date().toISOString() });
+    if (antes + quantidade < 0) {
+      return res.status(400).json({ erro: "A quantidade não pode ficar abaixo de zero." });
+    }
+    item.quantidade = antes + quantidade;
+    db.historicoEstoque.unshift({ id: Date.now(), tipo: quantidade > 0 ? "reposicao" : "ajuste", itemId: item.id, nome: item.nome, quantidade, unidade: item.unidade, createdAt: new Date().toISOString() });
     db.historicoEstoque = db.historicoEstoque.slice(0, 100);
     writeDB(db);
     return res.json({ medicamento: item });
@@ -345,7 +374,13 @@ app.delete("/estoque/:id", (req, res) => {
     const db = readDB();
     const index = db.estoque.findIndex(x => String(x.id) === String(req.params.id));
     if (index < 0) return res.status(404).json({ erro: "Item não encontrado." });
-    db.estoque.splice(index, 1);
+    const [removido] = db.estoque.splice(index, 1);
+    db.historicoEstoque.unshift({
+      id: Date.now(), tipo: "remocao", itemId: removido.id, nome: removido.nome,
+      quantidade: -Number(removido.quantidade || 0), unidade: removido.unidade || "unidades",
+      createdAt: new Date().toISOString()
+    });
+    db.historicoEstoque = db.historicoEstoque.slice(0, 100);
     writeDB(db);
     return res.json({ mensagem: "Item removido." });
   } catch (error) { return handleDatabaseError(res, error); }
