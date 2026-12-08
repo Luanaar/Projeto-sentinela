@@ -5,19 +5,19 @@
 ========================================== */
 
 :root {
-    --primary: #9333ea;
-    --primary-dark: #7e22ce;
-    --primary-light: #a855f7;
-    --background: #09090f;
-    --surface: #12121c;
-    --surface-light: #191925;
-    --border: #292938;
+    --primary: #147d8d;
+    --primary-dark: #0d5969;
+    --primary-light: #20aa9e;
+    --background: #f1f6f8;
+    --surface: #ffffff;
+    --surface-light: #f6fafb;
+    --border: #dce7ec;
     --white: #ffffff;
-    --text: #e5e5ed;
-    --muted: #9292a5;
-    --green: #22c55e;
-    --orange: #f59e0b;
-    --red: #ef4444;
+    --text: #18394a;
+    --muted: #687f8c;
+    --green: #16966b;
+    --orange: #d68a19;
+    --red: #c94450;
 }
 
 * {
