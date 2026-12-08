@@ -18,7 +18,7 @@
         </div>
 
         <div class="nav-user">
-            <span class="user-pill" id="nomeUsuario">Olá, Usuário</span>
+            <span class="user-pill" id="nomeUsuario">Equipe de estoque</span>
             <a href="index.html" class="btn-nav">Sair</a>
         </div>
     </header>
@@ -260,8 +260,8 @@
         let editandoId = null;
         let historicoEntradas = [];
 
-        const usuario = { nome: "Demonstração" };
-        document.getElementById("nomeUsuario").textContent = "📦 Modo demonstração";
+        const usuario = { nome: "Equipe de estoque" };
+        document.getElementById("nomeUsuario").textContent = "📦 Equipe de estoque";
 
         function apiFetch(url, options = {}) { return fetch(API_URL + url, options); }
 
@@ -407,8 +407,8 @@
                 document.getElementById("emNome").value = "";
                 document.getElementById("emQtd").value = "10";
                 const med = data.medicamento || { nome, unidade };
-                registrarHistorico("entrada", med.nome, quantidade, med.unidade);
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
             } catch (erro) {
                 console.error(erro); showToast("Erro ao registrar entrada.", "error");
             }
@@ -441,8 +441,8 @@
                 showToast(`+${quantidade} ${med?.unidade || "unidades"} adicionados ao estoque!`, "success");
                 document.getElementById("reporQtd").value = "10";
                 document.getElementById("reporObs").value = "";
-                if (med) registrarHistorico("reposicao", med.nome, quantidade, med.unidade);
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
                 preencherSelectRepor();
             } catch (erro) {
                 console.error(erro); showToast("Erro ao repor estoque.", "error");
@@ -474,6 +474,7 @@
                 showToast("Estoque atualizado com sucesso!", "success");
                 fecharModal();
                 await carregarEstoque();
+                await carregarHistoricoEntradas();
             } catch (erro) {
                 console.error(erro); showToast("Erro ao atualizar estoque.", "error");
             }
@@ -492,14 +493,24 @@
             }
         }
 
-        function carregasHistoricoEntradas() { renderizarHistorico(); }
-        function registrarHistorico(tipo, nome, qtd, unidade) {
-            historicoEntradas.unshift({
-                tipo, nome, qtd, unidade: unidade || "unidades",
-                hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-                responsavel: usuario.nome || "Almoxarifado"
-            });
-            renderizarHistorico();
+        async function carregarHistoricoEntradas() {
+            try {
+                const resposta = await apiFetch("/estoque/historico");
+                const data = await resposta.json();
+                if (!resposta.ok) throw new Error(data.erro || "Não foi possível carregar o histórico.");
+                historicoEntradas = (Array.isArray(data) ? data : []).map(item => ({
+                    tipo: item.tipo,
+                    nome: item.nome,
+                    qtd: Number(item.quantidade) || 0,
+                    unidade: item.unidade || "unidades",
+                    hora: item.createdAt ? new Date(item.createdAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "--:--",
+                    responsavel: usuario.nome
+                }));
+                renderizarHistorico();
+            } catch (erro) {
+                console.error(erro);
+                showToast("Não foi possível carregar o histórico de movimentações.", "error");
+            }
         }
         function renderizarHistorico() {
             const div = document.getElementById("historicoEntradas");
@@ -509,12 +520,12 @@
             }
             div.innerHTML = historicoEntradas.slice(0, 15).map(h => `
                 <div class="hist-item">
-                    <div class="hist-icon entrada">${h.tipo === "reposicao" ? "📦" : "📥"}</div>
+                    <div class="hist-icon entrada">${h.tipo === "reposicao" ? "📦" : h.tipo === "remocao" ? "🗑️" : h.tipo === "ajuste" ? "⚖️" : "📥"}</div>
                     <div class="hist-info">
                         <div class="hist-med">${escaparHTML(h.nome)}</div>
-                        <div class="hist-sub">🕐 ${h.hora} • 👤 ${escaparHTML(h.responsavel)} • ${h.tipo === "reposicao" ? "Reposição" : "Novo cadastro"}</div>
+                        <div class="hist-sub">🕐 ${h.hora} • 👤 ${escaparHTML(h.responsavel)} • ${h.tipo === "reposicao" ? "Reposição" : h.tipo === "remocao" ? "Remoção" : h.tipo === "ajuste" ? "Ajuste" : "Entrada"}</div>
                     </div>
-                    <div class="hist-qty-pos">+${h.qtd} ${escaparHTML(h.unidade)}</div>
+                    <div class="hist-qty-pos">${h.qtd > 0 ? "+" : ""}${h.qtd} ${escaparHTML(h.unidade)}</div>
                 </div>`).join("");
         }
 
@@ -523,6 +534,7 @@
         });
 
         carregarEstoque();
+        carregarHistoricoEntradas();
         setInterval(carregarEstoque, 10000);
     </script>
 
