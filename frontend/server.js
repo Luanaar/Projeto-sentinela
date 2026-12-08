@@ -169,7 +169,7 @@ app.post("/triagem", (req, res) => {
 
     // Vincula a triagem ao paciente da fila (FIFO para nomes repetidos).
     const pacienteRelacionado = db.pacientes.find((item) =>
-      item.nome.toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR") &&
+      String(item.nome || "").toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR") &&
       item.status === "triagem"
     );
     const triagem = {
@@ -322,7 +322,7 @@ app.get("/tv/chamada", (req, res) => {
   }
 });
 
-// ALMOXARIFADO — demonstração com persistência no banco do projeto
+// ALMOXARIFADO — gestão de estoque com persistência no banco do projeto
 app.get("/estoque", (req, res) => {
   try { return res.set("Cache-Control", "no-store").json(readDB().estoque); }
   catch (error) { return handleDatabaseError(res, error); }
