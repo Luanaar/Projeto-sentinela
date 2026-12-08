@@ -13,7 +13,9 @@ const pages = [
   "triagem.html",
   "medico.html",
   "medicacoes.html",
-  "tv.html"
+  "tv.html",
+  "almoxarifado.html",
+  "admin.html"
 ];
 
 test("todos os scripts JavaScript embutidos nas telas têm sintaxe válida", () => {
