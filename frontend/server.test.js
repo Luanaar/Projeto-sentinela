@@ -129,3 +129,35 @@ test("arquivos internos e banco de dados não são servidos publicamente", async
     assert.equal(response.status, 404, route + " não deveria ser público");
   }
 });
+
+test("almoxarifado permite cadastrar, repor, ajustar e remover itens", async () => {
+  const created = await request("/estoque", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nome: "Item de teste", quantidade: 8, unidade: "caixas", categoria: "Teste" })
+  });
+  assert.equal(created.response.status, 201);
+  assert.equal(created.data.medicamento.quantidade, 8);
+  const id = created.data.medicamento.id;
+
+  const listed = await request("/estoque");
+  assert.equal(listed.response.status, 200);
+  assert.equal(listed.data.some(item => item.id === id), true);
+
+  const replenished = await request("/estoque/" + id, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantidade: 4 })
+  });
+  assert.equal(replenished.response.status, 200);
+  assert.equal(replenished.data.medicamento.quantidade, 12);
+
+  const history = await request("/estoque/historico");
+  assert.equal(history.response.status, 200);
+  assert.equal(history.data.length >= 2, true);
+
+  const removed = await fetch(baseUrl + "/estoque/" + id, { method: "DELETE" });
+  assert.equal(removed.status, 200);
+  const after = await request("/estoque");
+  assert.equal(after.data.some(item => item.id === id), false);
+});
