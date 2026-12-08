@@ -36,7 +36,7 @@ app.use((req, res, next) => {
 app.use(express.static(FRONTEND_DIR));
 
 function emptyDatabase() {
-  return { usuarios: [], pacientes: [], triagens: [], consultas: [], chamadas: [] };
+  return { usuarios: [], pacientes: [], triagens: [], consultas: [], chamadas: [], estoque: [], historicoEstoque: [] };
 }
 
 function readDB() {
@@ -54,7 +54,9 @@ function readDB() {
     pacientes: Array.isArray(parsed.pacientes) ? parsed.pacientes : [],
     triagens: Array.isArray(parsed.triagens) ? parsed.triagens : [],
     consultas: Array.isArray(parsed.consultas) ? parsed.consultas : [],
-    chamadas: Array.isArray(parsed.chamadas) ? parsed.chamadas : []
+    chamadas: Array.isArray(parsed.chamadas) ? parsed.chamadas : [],
+    estoque: Array.isArray(parsed.estoque) ? parsed.estoque : [],
+    historicoEstoque: Array.isArray(parsed.historicoEstoque) ? parsed.historicoEstoque : []
   };
 }
 
@@ -292,6 +294,66 @@ app.get("/tv/chamada", (req, res) => {
   } catch (error) {
     return handleDatabaseError(res, error);
   }
+});
+
+// ALMOXARIFADO — demonstração com persistência no banco do projeto
+app.get("/estoque", (req, res) => {
+  try { return res.set("Cache-Control", "no-store").json(readDB().estoque); }
+  catch (error) { return handleDatabaseError(res, error); }
+});
+
+app.post("/estoque", (req, res) => {
+  try {
+    const db = readDB();
+    const nome = String(req.body?.nome || "").trim();
+    const unidade = String(req.body?.unidade || "unidades").trim();
+    const categoria = String(req.body?.categoria || "Geral").trim();
+    const quantidade = Number(req.body?.quantidade);
+    if (!nome) return res.status(400).json({ erro: "Informe o nome do item." });
+    if (!Number.isInteger(quantidade) || quantidade <= 0) return res.status(400).json({ erro: "Quantidade deve ser um inteiro positivo." });
+    let item = db.estoque.find(x => x.nome.toLowerCase() === nome.toLowerCase());
+    if (item) item.quantidade += quantidade;
+    else {
+      item = { id: Date.now(), nome, unidade, categoria, quantidade, createdAt: new Date().toISOString() };
+      db.estoque.push(item);
+    }
+    db.historicoEstoque.unshift({ id: Date.now(), tipo: "entrada", itemId: item.id, nome: item.nome, quantidade, unidade, createdAt: new Date().toISOString() });
+    db.historicoEstoque = db.historicoEstoque.slice(0, 100);
+    writeDB(db);
+    return res.status(201).json({ mensagem: "Entrada registrada com sucesso.", medicamento: item });
+  } catch (error) { return handleDatabaseError(res, error); }
+});
+
+app.patch("/estoque/:id", (req, res) => {
+  try {
+    const db = readDB();
+    const item = db.estoque.find(x => String(x.id) === String(req.params.id));
+    if (!item) return res.status(404).json({ erro: "Item não encontrado." });
+    const quantidade = Number(req.body?.quantidade);
+    if (!Number.isInteger(quantidade) || quantidade === 0) return res.status(400).json({ erro: "Informe uma quantidade inteira diferente de zero." });
+    const antes = item.quantidade;
+    item.quantidade = Math.max(0, antes + quantidade);
+    db.historicoEstoque.unshift({ id: Date.now(), tipo: quantidade > 0 ? "reposicao" : "ajuste", itemId: item.id, nome: item.nome, quantidade: item.quantidade - antes, unidade: item.unidade, createdAt: new Date().toISOString() });
+    db.historicoEstoque = db.historicoEstoque.slice(0, 100);
+    writeDB(db);
+    return res.json({ medicamento: item });
+  } catch (error) { return handleDatabaseError(res, error); }
+});
+
+app.delete("/estoque/:id", (req, res) => {
+  try {
+    const db = readDB();
+    const index = db.estoque.findIndex(x => String(x.id) === String(req.params.id));
+    if (index < 0) return res.status(404).json({ erro: "Item não encontrado." });
+    db.estoque.splice(index, 1);
+    writeDB(db);
+    return res.json({ mensagem: "Item removido." });
+  } catch (error) { return handleDatabaseError(res, error); }
+});
+
+app.get("/estoque/historico", (req, res) => {
+  try { return res.set("Cache-Control", "no-store").json(readDB().historicoEstoque); }
+  catch (error) { return handleDatabaseError(res, error); }
 });
 
 // STATUS DA API

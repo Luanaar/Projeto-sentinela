@@ -204,5 +204,14 @@
     carregarPacientes();
     setInterval(carregarPacientes, 10000);
   </script>
+<script>
+  // Atalho demonstrativo: não representa autenticação nem controle de acesso.
+  document.addEventListener("keydown", (event) => {
+    if (event.shiftKey && event.key.toLowerCase() === "a" && !event.repeat) {
+      event.preventDefault();
+      window.location.assign("admin.html");
+    }
+  });
+</script>
 </body>
 </html>
