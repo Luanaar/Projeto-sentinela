@@ -1,46 +1,74 @@
-<!DOCTYPE html>
-<html>
-<head><link rel="stylesheet" href="css/style.css"></head>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentinela | Atendimento</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+    .page-heading h2{margin:0}
+    .field-label{display:block;margin:14px 0 6px;font-weight:700;color:#34465b}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border-radius:10px;color:#11546b;background:#e8f3f6;text-decoration:none;font-weight:700}
+    #message{min-height:24px;margin-top:14px;color:#176b87}
+  </style>
+</head>
 <body>
-<div class="container">
-<h2>Atendimento</h2>
+  <main class="container">
+    <header class="page-heading">
+      <h2>🏥 Cadastro de atendimento</h2>
+      <nav class="actions"><a href="index.html">Sair</a><a href="triagem.html">Ir para triagem</a></nav>
+    </header>
+    <p>Registre os dados básicos para encaminhar o paciente à fila de triagem.</p>
+    <form id="attendance-form">
+      <label class="field-label" for="nome">Nome completo</label>
+      <input id="nome" name="nome" autocomplete="name" placeholder="Nome do paciente" required>
+      <label class="field-label" for="cpf">CPF</label>
+      <input id="cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="CPF (opcional)">
+      <label class="field-label" for="tipo">Tipo de atendimento</label>
+      <select id="tipo" name="tipo" required>
+        <option value="">Selecione</option>
+        <option value="Convenio">Convênio</option>
+        <option value="Particular">Particular</option>
+      </select>
+      <button id="save-button" type="submit">Cadastrar e enviar para triagem</button>
+      <p id="message" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById("attendance-form");
+    const message = document.getElementById("message");
+    const button = document.getElementById("save-button");
 
-<input id="nome" placeholder="Nome">
-<input id="cpf" placeholder="CPF">
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "Salvando...";
 
-<select id="tipo">
-  <option>Convenio</option>
-  <option>Particular</option>
-</select>
+      try {
+        const response = await fetch("/atendimento", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome: document.getElementById("nome").value.trim(),
+            cpf: document.getElementById("cpf").value.trim(),
+            tipo: document.getElementById("tipo").value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.erro || "Não foi possível cadastrar.");
 
-<input type="file" id="foto">
-
-<button onclick="cadastrar()">Cadastrar</button>
-</div>
-
-<script>
-function cadastrar(){
- fetch("http://localhost:3000/atendimento",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body: JSON.stringify({
-    nome completo: nome.value,
-    CPF/RG ou outro documento: CPF/RG.value, 
-    sexo: sexo.value, 
-    idade: idade.value,
-    Data de Nascimento: Data de Nascimento.value
-    Nome da Mãe: Nome da Mãe.value
-    Estado Civil: Estado Civil.value,
-    Endereço: Endereço.value,
-    Telefone: Telefone.value,
-    E-mail:E-mail.value, 
-    Contato de emergencia: Contato de emergencia.value,
-    tipo: tipo.value,
-  })
- });
- alert("Paciente enviado para triagem");
-}
-</script>
+        message.textContent = "Paciente cadastrado e enviado para a fila de triagem.";
+        form.reset();
+      } catch (error) {
+        message.textContent = error.message || "Falha de conexão. Tente novamente.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Cadastrar e enviar para triagem";
+      }
+    });
+  </script>
 </body>
-</html> 
- 
+</html>
